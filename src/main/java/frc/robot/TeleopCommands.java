@@ -1,18 +1,17 @@
 package frc.robot.commands;
-
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.WheelConstants;
 import frc.robot.subsystems.Wheel_subsystem;
 
 public class TeleopCommands {
-  private final Wheel_subsystem wheelSubsystem;
+  private final WheelSubsystem wheelSubsystem;
 
-  public TeleopCommands(Wheel_subsystem wheelSubsystem) {
+  public TeleopCommands(WheelSubsystem wheelSubsystem) {
     this.wheelSubsystem = wheelSubsystem;
   }
 
-  // Single command, spins wheel while B button is held, stops when released
+  // Single command, spins wheel while held, stops when released
   public Command spinWheelWhileHeld() {
     return Commands.startEnd(
         () -> wheelSubsystem.goToVelocity(WheelConstants.WHEEL_TARGET_VELOCITY_RPS),
@@ -20,13 +19,14 @@ public class TeleopCommands {
         wheelSubsystem);
   }
 
-  //Goes step by step so it spins wheel, waits 2 seconds, then stops
+  // Sequential command, spins wheel, waits 2 seconds, then stops
   public Command spinThenStop() {
-    return Commands.runOnce(
+    return Commands.sequence(
+        Commands.runOnce(
             () -> wheelSubsystem.goToVelocity(WheelConstants.WHEEL_TARGET_VELOCITY_RPS),
-            wheelSubsystem)
-        .andThen(Commands.waitSeconds(2.0))
-        .andThen(Commands.runOnce(wheelSubsystem::stop, wheelSubsystem));
+            wheelSubsystem),
+        Commands.waitSeconds(2.0),
+        Commands.runOnce(wheelSubsystem::stop, wheelSubsystem));
   }
 
   // Parallel command, spins wheel and prints a message at the same time
