@@ -28,8 +28,10 @@ public class TeleopCommands
     }
 
     public Command moveAndPrint() {
-        return Commands.parallel(
-            Commands.runOnce(() -> arm.setPosition(0.39), arm),
-            Commands.print("Moving pivot to 0.39 rotation"));
+        return Commands.race(
+            Commands.run(() -> arm.setPosition(0.39), arm),
+            Commands.repeatingSequence(
+                Commands.print("Moving pivot to 0.39 rotation")),
+            Commands.waitSeconds(2));
     }
 }
