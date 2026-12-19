@@ -1,33 +1,30 @@
 package frc.robot;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.button.CommandXboxController;
+import frc.robot.commands.TeleopCommands;
 import frc.robot.subsystems.arm.ArmSubsystem;
-import frc.robot.subsystems.arm.ArmConstants.OperatorConstants;
 
 public class RobotContainer {
-  // The robot's subsystems are defined here
-  ArmSubsystem pivot = new ArmSubsystem();
 
-  private final CommandXboxController m_driverController =
-      new CommandXboxController(OperatorConstants.kDriverControllerPort);
+  //Initialize Subsystems
+  private final ArmSubsystem arm = new ArmSubsystem();
+
+  //Initialize Controller
+  private final CommandXboxController controller = new CommandXboxController(0);
+
+  //Initialize Commands
+  private final TeleopCommands teleopCommands = new TeleopCommands(arm);
 
   public RobotContainer() {
-    // Configure the trigger bindings
     configureBindings();
   }
 
   private void configureBindings() {
-
-    // TODO: move these command definitions into a new file called TeleopCommands.java
-
-    // TODO: replace this with a single command using m_driverController.b().whileTrue(...)
-    m_driverController.b().onTrue(Commands.runOnce(() -> pivot.setPosition(0.39))).onFalse(Commands.runOnce(() -> pivot.setPosition(0)));
-
-    // TODO: Add a sequential command to button B that sets the pivot to 0.39 rotations, waits 2 seconds, and then sets the pivot back to 0 
-
-    // TODO: Add a parallel command to button X that sets the pivot to 0.39 rotations and prints a message to the console at the same time 
+    controller.a().onTrue(teleopCommands.singleCommand());
+    controller.b().onTrue(teleopCommands.sequentialCommand());
+    controller.y().onTrue(teleopCommands.parallelCommand());
   }
+
+  public Command getAutonomousCommand() {return null;}
 }

@@ -4,35 +4,44 @@
 
 package frc.robot.subsystems.arm;
 
-import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.PositionVoltage;
-import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.*;
+import com.ctre.phoenix6.controls.*;
+import com.ctre.phoenix6.hardware.*;
+import com.ctre.phoenix6.signals.GravityTypeValue;
 
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.command2.SubsystemBase;
+import frc.robot.Constants.ArmConstants;
 
 public class ArmSubsystem extends SubsystemBase {
-  private final TalonFX pivotMotor = new TalonFX(ArmConstants.PIVOT_HARDWARE.deviceID());
-  private final PositionVoltage control = new PositionVoltage(0);
-  /** Creates a new ArmSubsystem. */
+  //initializing motors
+  private final TalonFX armMotor = new TalonFX(ArmConstants.MOTOR_ID, new CANBus()); // use new CANBus("canivore") if on a CANivore
+  private final PositionVoltage request = new PositionVoltage(0);
+
+
   public ArmSubsystem() {
     TalonFXConfiguration config = new TalonFXConfiguration();
-    config.Slot0.kP = ArmConstants.PIVOT_GAINS.p();
-    config.Slot0.kI = ArmConstants.PIVOT_GAINS.i();
-    config.Slot0.kD = ArmConstants.PIVOT_GAINS.d();
-    config.Slot0.kG = ArmConstants.PIVOT_GAINS.g();
-    config.Feedback.SensorToMechanismRatio = ArmConstants.PIVOT_HARDWARE.gearing();
-    config.MotorOutput.Inverted = ArmConstants.PIVOT_CONFIGS.invert() ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
-    config.MotorOutput.NeutralMode = ArmConstants.PIVOT_CONFIGS.neutralMode();
-    config.CurrentLimits.StatorCurrentLimitEnable = ArmConstants.PIVOT_CONFIGS.enableStatorCurrent();
-    config.CurrentLimits.SupplyCurrentLimitEnable = ArmConstants.PIVOT_CONFIGS.enableSupplyCurrent();
-    config.CurrentLimits.StatorCurrentLimit = ArmConstants.PIVOT_CONFIGS.statorCurrentAmps();
-    config.CurrentLimits.StatorCurrentLimit = ArmConstants.PIVOT_CONFIGS.supplyCurrentAmps();
-    pivotMotor.getConfigurator().apply(config);
+
+    //PID + Feedforward
+    config.Slot0.kP = ArmConstants.KP;
+    config.Slot0.kD = ArmConstants.KD;
+    config.Slot0.kG = ArmConstants.KG;
+    
+    //Current Limits
+    config.CurrentLimits.StatorCurrentLimitEnable = true;
+    config.CurrentLimits.SupplyCurrentLimitEnable = true;
+    config.CurrentLimits.StatorCurrentLimit = ArmConstants.MAX_STATOR_CURRENT;
+    config.CurrentLimits.SupplyCurrentLimit = ArmConstants.MAX_SUPPLY_CURRENT;
+
+    //MISC
+    config.Feedback.SensorToMechanismRatio = ArmConstants.GEAR_RATIO;
+    config.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
+
+    armMotor.getConfigurator().apply(config);
   }
-  
-  public void setPosition(double rotations) {
-    pivotMotor.setControl(control.withPosition(rotations));
+
+  public void goToPosition(double rotations) {
+    armMotor.setControl(request.withPosition(rotations));
   }
 
   @Override
