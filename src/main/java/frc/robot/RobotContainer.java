@@ -9,7 +9,8 @@ import frc.robot.subsystems.arm.ArmConstants.OperatorConstants;
 
 public class RobotContainer {
   // The robot's subsystems are defined here
-  ArmSubsystem pivot = new ArmSubsystem();
+  ArmSubsystem arm = new ArmSubsystem();
+  TeleopCommands teleopCommands = new TeleopCommands(arm);
 
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort);
@@ -24,10 +25,12 @@ public class RobotContainer {
     // TODO: move these command definitions into a new file called TeleopCommands.java
 
     // TODO: replace this with a single command using m_driverController.b().whileTrue(...)
-    m_driverController.b().onTrue(Commands.runOnce(() -> pivot.setPosition(0.39))).onFalse(Commands.runOnce(() -> pivot.setPosition(0)));
+    m_driverController.y().whileTrue(teleopCommands.posThenZero(0.39));
 
     // TODO: Add a sequential command to button B that sets the pivot to 0.39 rotations, waits 2 seconds, and then sets the pivot back to 0 
+    m_driverController.b().onTrue(teleopCommands.posThenZeroDelay(0.39, 2000));
 
     // TODO: Add a parallel command to button X that sets the pivot to 0.39 rotations and prints a message to the console at the same time 
+    m_driverController.x().onTrue(teleopCommands.posAndPrint(0.39));
   }
 }
