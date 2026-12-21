@@ -27,7 +27,7 @@ public class ArmSubsystem extends SubsystemBase {
     config.CurrentLimits.StatorCurrentLimitEnable = ArmConstants.PIVOT_CONFIGS.enableStatorCurrent();
     config.CurrentLimits.SupplyCurrentLimitEnable = ArmConstants.PIVOT_CONFIGS.enableSupplyCurrent();
     config.CurrentLimits.StatorCurrentLimit = ArmConstants.PIVOT_CONFIGS.statorCurrentAmps();
-    config.CurrentLimits.StatorCurrentLimit = ArmConstants.PIVOT_CONFIGS.supplyCurrentAmps();
+    config.CurrentLimits.SupplyCurrentLimit = ArmConstants.PIVOT_CONFIGS.supplyCurrentAmps();
     pivotMotor.getConfigurator().apply(config);
   }
   
