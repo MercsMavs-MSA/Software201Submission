@@ -6,11 +6,32 @@ import frc.robot.subsystems.arm.ArmSubsystem;
 
 public class TeleopCommands
 {
-    ArmSubsystem arm;
+    private ArmSubsystem arm;
     public TeleopCommands(ArmSubsystem arm)
     {
         this.arm = arm;
     }
 
     // TODO: your code here
+    public Command holdRaise() {
+        return Commands.startEnd(
+            () -> arm.setPosition(0.39),
+            () -> arm.setPosition(0),
+            arm 
+        );
+    }
+    public Command directionWait() {
+        return Commands.sequence( 
+            Commands.runOnce(() -> arm.setPosition(0.39), arm),
+            Commands.waitSeconds(2),
+            Commands.runOnce(() -> arm.setPosition(0), arm)
+        );
+
+    }
+    public Command printMove() {
+        return Commands.parallel(
+            Commands.runOnce(() -> arm.setPosition(0.39), arm),
+            Commands.print("Success")
+        );
+    }
 }
